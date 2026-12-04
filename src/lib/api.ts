@@ -1,5 +1,10 @@
-const CONFIGURED_API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+const RAW_API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api"
+).replace(/\/+$/, "");
+
+const CONFIGURED_API_BASE = RAW_API_BASE.endsWith("/api")
+  ? RAW_API_BASE
+  : `${RAW_API_BASE}/api`;
 
 export function getApiBase(): string {
   if (typeof window !== "undefined") {
@@ -7,7 +12,7 @@ export function getApiBase(): string {
       const url = new URL(CONFIGURED_API_BASE);
       if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
         url.hostname = window.location.hostname;
-        return url.toString().replace(/\/$/, "");
+        return url.toString().replace(/\/+$/, "");
       }
     } catch {
       // Fallback to configured URL
