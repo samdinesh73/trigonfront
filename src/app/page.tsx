@@ -42,7 +42,7 @@ export default function HomePage() {
             Gaming Center Operations
           </p>
           <h2 className="text-3xl font-bold text-zinc-100 tracking-tight">
-            NexusPlay Lounge Control
+            Trigon Gaming Lounge Control
           </h2>
           <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
             Station management for 2 PlayStation 5 and 4 PlayStation 4 units with QR check-in and dual-end 5-minute session alerts.
@@ -103,7 +103,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/attendant"
-            className="shrink-0 px-4 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-colors"
+            className="shrink-0 px-4 py-2 rounded-md bg-red-600 hover:bg-red-600-700 text-white font-semibold text-xs transition-colors"
           >
             Open Counter
           </Link>

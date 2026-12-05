@@ -317,7 +317,7 @@ export default function AdminPanelPage() {
             </div>
 
             {loginError && (
-              <div className="mb-4 p-3 rounded-md bg-red-950/50 border border-red-800 text-xs text-red-300">
+              <div className="mb-4 p-3 rounded-md bg-red-600-950/50 border border-red-800 text-xs text-red-300">
                 {loginError}
               </div>
             )}
@@ -350,7 +350,7 @@ export default function AdminPanelPage() {
               <button
                 type="submit"
                 disabled={loginLoading}
-                className="w-full py-2.5 rounded-md bg-red-600 hover:bg-red-700 text-white font-semibold text-xs tracking-wide transition-colors"
+                className="w-full py-2.5 rounded-md bg-red-600 hover:bg-red-600-700 text-white font-semibold text-xs tracking-wide transition-colors"
               >
                 {loginLoading ? "Authenticating..." : "Sign In as Admin"}
               </button>
@@ -382,7 +382,7 @@ export default function AdminPanelPage() {
                 <button
                   type="button"
                   onClick={() => setShowNewCustModal(true)}
-                  className="px-3.5 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-md bg-red-600 hover:bg-red-600-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5"
                 >
                   <UserPlus className="w-3.5 h-3.5" /> Add Customer
                 </button>
@@ -511,7 +511,7 @@ export default function AdminPanelPage() {
                       <button
                         type="button"
                         onClick={() => void handleSaveRates()}
-                        className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-colors"
+                        className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-600-700 text-white font-semibold text-xs transition-colors"
                       >
                         Save
                       </button>
@@ -531,8 +531,8 @@ export default function AdminPanelPage() {
                         <div className="flex items-center gap-3">
                           <span
                             className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${c.type === "PS5"
-                                ? "bg-red-600/15 text-red-400 border border-red-900/60"
-                                : "bg-zinc-900 text-zinc-300 border border-zinc-800"
+                              ? "bg-red-600/15 text-red-400 border border-red-900/60"
+                              : "bg-zinc-900 text-zinc-300 border border-zinc-800"
                               }`}
                           >
                             {c.id}
@@ -558,8 +558,8 @@ export default function AdminPanelPage() {
                             type="button"
                             onClick={() => void handleToggleMaintenance(c.id)}
                             className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors ${isMaint
-                                ? "bg-red-600/15 border-red-800 text-red-300 hover:bg-red-600/25"
-                                : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-red-800 hover:text-red-400"
+                              ? "bg-red-600/15 border-red-800 text-red-300 hover:bg-red-600/25"
+                              : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-red-800 hover:text-red-400"
                               }`}
                           >
                             {isMaint ? "Set Available" : "Set Maintenance"}
@@ -685,8 +685,8 @@ export default function AdminPanelPage() {
                           </td>
                           <td
                             className={`py-2.5 font-mono font-semibold ${s.console?.type === "PS5"
-                                ? "text-red-400"
-                                : "text-zinc-300"
+                              ? "text-red-400"
+                              : "text-zinc-300"
                               }`}
                           >
                             {s.consoleId}
@@ -701,8 +701,8 @@ export default function AdminPanelPage() {
                           <td className="py-2.5">
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${s.status === "ACTIVE"
-                                  ? "bg-red-600/15 text-red-400 border border-red-800/60"
-                                  : "bg-zinc-900 text-zinc-400 border border-zinc-800"
+                                ? "bg-red-600/15 text-red-400 border border-red-800/60"
+                                : "bg-zinc-900 text-zinc-400 border border-zinc-800"
                                 }`}
                             >
                               {s.status}
@@ -783,7 +783,7 @@ export default function AdminPanelPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white text-xs font-semibold"
+                  className="flex-1 py-2 rounded-md bg-red-600 hover:bg-red-600-700 text-white text-xs font-semibold"
                 >
                   Create Player
                 </button>

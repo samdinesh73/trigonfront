@@ -280,7 +280,7 @@ export default function CustomerPortalPage() {
   const customer = dashboard?.customer;
   const qrPayload = customer
     ? JSON.stringify({
-      app: "NexusPlay",
+      app: "Trigon Gaming",
       customerCode: customer.customerCode,
       qrToken: customer.qrToken,
     })
@@ -352,8 +352,8 @@ export default function CustomerPortalPage() {
                   setAuthError(null);
                 }}
                 className={`py-1.5 rounded text-xs font-semibold transition-colors ${authMode === "login"
-                    ? "bg-red-600 text-white"
-                    : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-red-600 text-white"
+                  : "text-zinc-400 hover:text-zinc-200"
                   }`}
               >
                 Sign In
@@ -365,8 +365,8 @@ export default function CustomerPortalPage() {
                   setAuthError(null);
                 }}
                 className={`py-1.5 rounded text-xs font-semibold transition-colors ${authMode === "register"
-                    ? "bg-red-600 text-white"
-                    : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-red-600 text-white"
+                  : "text-zinc-400 hover:text-zinc-200"
                   }`}
               >
                 New Player
@@ -374,7 +374,7 @@ export default function CustomerPortalPage() {
             </div>
 
             {authError && (
-              <div className="mb-4 p-3 rounded-md bg-red-950/50 border border-red-800 text-xs text-red-300">
+              <div className="mb-4 p-3 rounded-md bg-red-600-950/50 border border-red-800 text-xs text-red-300">
                 {authError}
               </div>
             )}
@@ -443,7 +443,7 @@ export default function CustomerPortalPage() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-2.5 rounded-md bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs tracking-wide transition-colors"
+                className="w-full py-2.5 rounded-md bg-red-600 hover:bg-red-600-700 disabled:opacity-50 text-white font-semibold text-xs tracking-wide transition-colors"
               >
                 {authLoading
                   ? "Signing in..."
@@ -480,7 +480,7 @@ export default function CustomerPortalPage() {
         ) : (
           <div className="space-y-6">
             {isFiveMinWarning && activeSession && (
-              <div className="bg-red-950/90 border border-red-600 rounded-md p-4 text-zinc-100">
+              <div className="bg-red-600-950/90 border border-red-600 rounded-md p-4 text-zinc-100">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-md bg-red-600 flex items-center justify-center shrink-0">
@@ -616,8 +616,8 @@ export default function CustomerPortalPage() {
                         </p>
                         <div
                           className={`text-4xl sm:text-5xl font-bold font-mono tracking-tight tabular-nums ${remainingMs <= 5 * 60 * 1000
-                              ? "text-red-500"
-                              : "text-zinc-100"
+                            ? "text-red-500"
+                            : "text-zinc-100"
                             }`}
                         >
                           {formatCountdown(remainingMs)}
@@ -694,8 +694,8 @@ export default function CustomerPortalPage() {
                               <td className="py-2.5">
                                 <span
                                   className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${s.status === "ACTIVE"
-                                      ? "bg-red-600/15 text-red-400 border border-red-800/60"
-                                      : "bg-zinc-900 text-zinc-400 border border-zinc-800"
+                                    ? "bg-red-600/15 text-red-400 border border-red-800/60"
+                                    : "bg-zinc-900 text-zinc-400 border border-zinc-800"
                                     }`}
                                 >
                                   {s.status}

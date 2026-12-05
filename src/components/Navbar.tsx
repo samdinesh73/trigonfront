@@ -58,11 +58,11 @@ export function Navbar({
               </div>
               <div>
                 <h1 className="text-sm font-bold tracking-widest uppercase text-zinc-100">
-                  NEXUS<span className="text-red-500">PLAY</span>
+                  Trigon<span className="text-red-600">Gaming</span>
                 </h1>
-                <p className="text-[11px] text-zinc-500 font-mono">
+                {/* <p className="text-[11px] text-zinc-500 font-mono">
                   2x PS5 / 4x PS4
-                </p>
+                </p> */}
               </div>
             </Link>
 
@@ -99,8 +99,8 @@ export function Navbar({
                   key={item.href}
                   href={item.href}
                   className={`flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded text-xs tracking-wide transition-colors whitespace-nowrap ${isActive
-                      ? "font-semibold bg-red-600 text-white"
-                      : "font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900"
+                    ? "font-semibold bg-red-600 text-white"
+                    : "font-medium text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900"
                     }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -108,8 +108,8 @@ export function Navbar({
                   {typeof item.badge === "number" && (
                     <span
                       className={`ml-0.5 px-1.5 py-0.5 text-[10px] rounded font-mono ${isActive
-                          ? "bg-black/30 text-white"
-                          : "bg-zinc-900 text-zinc-300 border border-zinc-800"
+                        ? "bg-black/30 text-white"
+                        : "bg-zinc-900 text-zinc-300 border border-zinc-800"
                         }`}
                     >
                       {item.badge}

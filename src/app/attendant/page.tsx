@@ -468,7 +468,7 @@ export default function AttendantCounterPage() {
       />
 
       {warningItems.length > 0 && (
-        <div className="bg-red-950 border-b border-red-600 text-zinc-100 px-4 py-3">
+        <div className="bg-red-600-950 border-b border-red-600 text-zinc-100 px-4 py-3">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <span className="flex h-8 w-8 rounded bg-red-600 items-center justify-center shrink-0">
@@ -504,8 +504,8 @@ export default function AttendantCounterPage() {
         <div className="fixed bottom-4 right-4 z-50 max-w-sm w-full px-4 sm:px-0">
           <div
             className={`border rounded-md p-3.5 shadow-2xl flex items-start gap-3 bg-[#111113] ${toast.variant === "error" || toast.variant === "warning"
-                ? "border-red-600"
-                : "border-zinc-700"
+              ? "border-red-600"
+              : "border-zinc-700"
               }`}
           >
             <Bell className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
@@ -535,7 +535,7 @@ export default function AttendantCounterPage() {
             </div>
 
             {loginError && (
-              <div className="mb-4 p-3 rounded-md bg-red-950/50 border border-red-800 text-xs text-red-300">
+              <div className="mb-4 p-3 rounded-md bg-red-600-950/50 border border-red-800 text-xs text-red-300">
                 {loginError}
               </div>
             )}
@@ -568,7 +568,7 @@ export default function AttendantCounterPage() {
               <button
                 type="submit"
                 disabled={loginLoading}
-                className="w-full py-2.5 rounded-md bg-red-600 hover:bg-red-700 text-white font-semibold text-xs tracking-wide transition-colors"
+                className="w-full py-2.5 rounded-md bg-red-600 hover:bg-red-600-700 text-white font-semibold text-xs tracking-wide transition-colors"
               >
                 {loginLoading ? "Signing in..." : "Open Attendant Counter"}
               </button>
@@ -617,7 +617,7 @@ export default function AttendantCounterPage() {
                     <button
                       type="button"
                       onClick={() => setShowCamera((v) => !v)}
-                      className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-600-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5"
                     >
                       <Camera className="w-3.5 h-3.5" />
                       <span>{showCamera ? "Hide Camera" : "Open Camera"}</span>
@@ -679,8 +679,8 @@ export default function AttendantCounterPage() {
                               void handleScanPayload(c.customerCode)
                             }
                             className={`flex items-center justify-between p-2.5 rounded-md border text-left transition-colors ${isPlaying
-                                ? "bg-black/30 border-zinc-800/60 opacity-45 cursor-not-allowed"
-                                : "bg-[#09090b] hover:border-red-700 border-zinc-800"
+                              ? "bg-black/30 border-zinc-800/60 opacity-45 cursor-not-allowed"
+                              : "bg-[#09090b] hover:border-red-700 border-zinc-800"
                               }`}
                           >
                             <div className="truncate pr-2">
@@ -693,8 +693,8 @@ export default function AttendantCounterPage() {
                             </div>
                             <span
                               className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-mono uppercase ${isPlaying
-                                  ? "bg-red-600/15 text-red-400"
-                                  : "bg-zinc-900 text-zinc-300 border border-zinc-800"
+                                ? "bg-red-600/15 text-red-400"
+                                : "bg-zinc-900 text-zinc-300 border border-zinc-800"
                                 }`}
                             >
                               {isPlaying ? "Active" : "Scan"}
@@ -725,33 +725,47 @@ export default function AttendantCounterPage() {
                     <h2 className="font-semibold text-sm text-zinc-100">
                       Floor Overview
                     </h2>
-                    <p className="text-[11px] text-zinc-400">
+                    {/* <p className="text-[11px] text-zinc-400">
                       2x PS5 and 4x PS4 availability &amp; 5-minute alert status
-                    </p>
+                    </p> */}
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                    <div className="bg-[#09090b] border border-zinc-800 rounded-md p-3.5">
-                      <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                        PS5 Free
-                      </p>
-                      <p className="text-xl font-bold text-zinc-100 mt-1 font-mono tabular-nums">
-                        {ps5Free} / 2
-                      </p>
-                      <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
-                        ₹{rates.PS5}/hr
-                      </p>
+                    <div className="bg-[#09090b] border border-zinc-800 rounded-md p-3.5 flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+                          PS5 Free
+                        </p>
+                        <p className="text-xl font-bold text-zinc-100 mt-1 font-mono tabular-nums">
+                          {ps5Free} / 2
+                        </p>
+                        <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
+                          ₹{rates.PS5}/hr
+                        </p>
+                      </div>
+                      <img
+                        src="/assets/ps5.png"
+                        alt="PlayStation 5"
+                        className="h-12 w-auto object-contain shrink-0"
+                      />
                     </div>
-                    <div className="bg-[#09090b] border border-zinc-800 rounded-md p-3.5">
-                      <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                        PS4 Free
-                      </p>
-                      <p className="text-xl font-bold text-zinc-100 mt-1 font-mono tabular-nums">
-                        {ps4Free} / 4
-                      </p>
-                      <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
-                        ₹{rates.PS4}/hr
-                      </p>
+                    <div className="bg-[#09090b] border border-zinc-800 rounded-md p-3.5 flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+                          PS4 Free
+                        </p>
+                        <p className="text-xl font-bold text-zinc-100 mt-1 font-mono tabular-nums">
+                          {ps4Free} / 4
+                        </p>
+                        <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
+                          ₹{rates.PS4}/hr
+                        </p>
+                      </div>
+                      <img
+                        src="/assets/ps4.png"
+                        alt="PlayStation 4"
+                        className="h-12 w-auto object-contain shrink-0"
+                      />
                     </div>
                     <div className="bg-[#09090b] border border-zinc-800 rounded-md p-3.5">
                       <p className="text-[11px] uppercase tracking-wider text-zinc-500">
@@ -770,8 +784,8 @@ export default function AttendantCounterPage() {
                       </p>
                       <p
                         className={`text-xl font-bold mt-1 font-mono tabular-nums ${warningItems.length > 0
-                            ? "text-red-500"
-                            : "text-zinc-100"
+                          ? "text-red-500"
+                          : "text-zinc-100"
                           }`}
                       >
                         {warningItems.length}
@@ -783,7 +797,7 @@ export default function AttendantCounterPage() {
                   </div>
                 </div>
 
-                <div className="bg-[#09090b] border border-zinc-800 rounded-md p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                {/* <div className="bg-[#09090b] border border-zinc-800 rounded-md p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <Clock className="w-4 h-4 text-red-500 shrink-0" />
                     <div>
@@ -802,7 +816,7 @@ export default function AttendantCounterPage() {
                   >
                     Launch Test
                   </button>
-                </div>
+                </div> */}
               </div>
             </div>
 
@@ -864,8 +878,8 @@ export default function AttendantCounterPage() {
                           <div className="flex items-center gap-2">
                             <span
                               className={`px-2 py-0.5 rounded border font-mono font-bold text-xs ${isPs5
-                                  ? "border-red-900/70 bg-red-600/10 text-red-400"
-                                  : "border-zinc-700 bg-zinc-900 text-zinc-300"
+                                ? "border-red-900/70 bg-red-600/10 text-red-400"
+                                : "border-zinc-700 bg-zinc-900 text-zinc-300"
                                 }`}
                             >
                               {c.id}
@@ -874,21 +888,28 @@ export default function AttendantCounterPage() {
                               {c.name}
                             </span>
                           </div>
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#09090b] border border-zinc-800 text-zinc-300 text-[10px] font-mono uppercase">
-                            <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#09090b] border border-green-800 text-green-300 text-[10px] font-mono uppercase">
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
                             Ready
                           </span>
                         </div>
-
-                        <div className="my-6 py-4 bg-[#09090b] rounded border border-dashed border-zinc-800 text-center">
-                          <p className="text-xs font-medium text-zinc-400">
-                            Station Available
-                          </p>
-                          <p className="text-[11px] text-zinc-600 mt-1">
-                            Scan customer QR to assign
-                          </p>
+                        <div className="my-5 grid grid-cols-2 gap-3 items-stretch">
+                          <div className="py-4 px-3 bg-[#09090b] rounded border border-dashed border-zinc-800 flex flex-col items-center justify-center text-center">
+                            <p className="text-xs font-medium text-zinc-400">
+                              Station Available
+                            </p>
+                            <p className="text-[11px] text-zinc-600 mt-1">
+                              Scan customer QR to assign
+                            </p>
+                          </div>
+                          <div className="p-3 bg-[#09090b] rounded border border-zinc-800 flex items-center justify-center">
+                            <img
+                              src={isPs5 ? "/assets/ps5.png" : "/assets/ps4.png"}
+                              alt={c.name}
+                              className="h-20 w-auto object-contain"
+                            />
+                          </div>
                         </div>
-
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-zinc-400 font-mono">
                             ₹{c.hourlyRate}/hr
@@ -926,8 +947,8 @@ export default function AttendantCounterPage() {
                           <div className="flex items-center gap-2">
                             <span
                               className={`px-2 py-0.5 rounded border font-mono font-bold text-xs ${isPs5
-                                  ? "border-red-900/70 bg-red-600/10 text-red-400"
-                                  : "border-zinc-700 bg-zinc-900 text-zinc-300"
+                                ? "border-red-900/70 bg-red-600/10 text-red-400"
+                                : "border-zinc-700 bg-zinc-900 text-zinc-300"
                                 }`}
                             >
                               {c.id}
@@ -938,12 +959,12 @@ export default function AttendantCounterPage() {
                           </div>
                           <span
                             className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase ${isWarning
-                                ? "bg-red-600 text-white"
-                                : "bg-red-600/15 text-red-400 border border-red-800/60"
+                              ? "bg-red-600 text-white"
+                              : "bg-red-600/15 text-red-400 border border-red-800/60"
                               }`}
                           >
                             <span
-                              className={`w-1.5 h-1.5 rounded-full ${isWarning ? "bg-white" : "bg-red-500"
+                              className={`w-1.5 h-1.5 rounded-full ${isWarning ? "bg-white" : "bg-red-600-500"
                                 }`}
                             />
                             {isWarning ? "5m Alert" : "In Game"}
@@ -1069,7 +1090,7 @@ export default function AttendantCounterPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 rounded-md bg-red-600 hover:bg-red-700 text-white text-xs font-semibold"
+                  className="flex-1 py-2 rounded-md bg-red-600 hover:bg-red-600-700 text-white text-xs font-semibold"
                 >
                   Create &amp; Check-In
                 </button>

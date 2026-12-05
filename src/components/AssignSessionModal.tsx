@@ -138,8 +138,8 @@ export function AssignSessionModal({
                     type="button"
                     onClick={() => setSelectedConsoleId(c.id)}
                     className={`p-2.5 rounded-md border text-left transition-colors ${isSelected
-                        ? "border-red-600 bg-red-600/10"
-                        : "border-zinc-800 bg-[#09090b] hover:border-zinc-700"
+                      ? "border-red-600 bg-red-600/10"
+                      : "border-zinc-800 bg-[#09090b] hover:border-zinc-700"
                       }`}
                   >
                     <div className="flex items-center justify-between">
@@ -173,8 +173,8 @@ export function AssignSessionModal({
                   type="button"
                   onClick={() => setDurationMins(p.mins)}
                   className={`py-2 px-2 rounded-md border text-xs font-medium transition-colors ${durationMins === p.mins
-                      ? "border-red-600 bg-red-600/15 text-red-300 font-semibold"
-                      : "border-zinc-800 bg-[#09090b] text-zinc-300 hover:border-zinc-700"
+                    ? "border-red-600 bg-red-600/15 text-red-300 font-semibold"
+                    : "border-zinc-800 bg-[#09090b] text-zinc-300 hover:border-zinc-700"
                     }`}
                 >
                   {p.label}
@@ -184,8 +184,8 @@ export function AssignSessionModal({
                 type="button"
                 onClick={() => setDurationMins(5.25)}
                 className={`col-span-2 py-2 px-2 rounded-md border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${durationMins === 5.25
-                    ? "border-red-600 bg-red-600/15 text-red-300 font-semibold"
-                    : "border-zinc-800 bg-[#09090b] text-zinc-400 hover:border-red-800 hover:text-zinc-200"
+                  ? "border-red-600 bg-red-600/15 text-red-300 font-semibold"
+                  : "border-zinc-800 bg-[#09090b] text-zinc-400 hover:border-red-800 hover:text-zinc-200"
                   }`}
               >
                 <Clock className="w-3.5 h-3.5 text-red-500" />
@@ -225,7 +225,7 @@ export function AssignSessionModal({
             <button
               type="submit"
               disabled={submitting || !selectedConsoleId}
-              className="flex-1 py-2.5 rounded-md bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs transition-colors"
+              className="flex-1 py-2.5 rounded-md bg-red-600 hover:bg-red-600-700 disabled:opacity-50 text-white font-semibold text-xs transition-colors"
             >
               {submitting ? "Starting..." : "Start Session"}
             </button>
