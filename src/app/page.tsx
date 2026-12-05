@@ -146,6 +146,7 @@ export default function CustomerLandingPage() {
     es.addEventListener("rates_updated", refresh);
     es.addEventListener("booking_created", refresh);
     es.addEventListener("booking_confirmed", refresh);
+    es.addEventListener("booking_started", refresh);
     es.addEventListener("booking_cancelled", refresh);
 
     const poll = setInterval(refresh, 15000);
@@ -166,6 +167,7 @@ export default function CustomerLandingPage() {
     };
     es.addEventListener("booking_created", refreshCustomer);
     es.addEventListener("booking_confirmed", refreshCustomer);
+    es.addEventListener("booking_started", refreshCustomer);
     es.addEventListener("booking_cancelled", refreshCustomer);
     es.addEventListener("session_started", refreshCustomer);
     es.addEventListener("session_ended", refreshCustomer);
@@ -775,8 +777,10 @@ export default function CustomerLandingPage() {
                             className={`px-1.5 py-0.5 rounded text-[10px] font-mono uppercase ${b.status === "PENDING"
                                 ? "bg-red-600/15 text-red-400 border border-red-800/60"
                                 : b.status === "CONFIRMED"
-                                  ? "bg-zinc-900 text-zinc-200 border border-zinc-700"
-                                  : "bg-zinc-950 text-zinc-500 border border-zinc-900"
+                                  ? "bg-green-950/60 text-green-400 border border-green-800"
+                                  : b.status === "STARTED"
+                                    ? "bg-zinc-900 text-zinc-200 border border-zinc-700"
+                                    : "bg-zinc-950 text-zinc-500 border border-zinc-900"
                               }`}
                           >
                             {b.status}
@@ -788,13 +792,15 @@ export default function CustomerLandingPage() {
                           {b.preferredTime
                             ? ` · Slot ${formatShortTime(b.preferredTime)}`
                             : ""}
-                          {b.status === "CONFIRMED" && b.confirmedAt
-                            ? ` · Started at ${formatShortTime(b.confirmedAt)}`
-                            : ""}
+                          {b.status === "CONFIRMED"
+                            ? " · Confirmed (Timer starts when you arrive)"
+                            : b.status === "STARTED" && b.session?.checkInTime
+                              ? ` · Started at ${formatShortTime(b.session.checkInTime)}`
+                              : ""}
                         </p>
                       </div>
 
-                      {b.status === "PENDING" && (
+                      {(b.status === "PENDING" || b.status === "CONFIRMED") && (
                         <button
                           type="button"
                           onClick={() => void handleCancelBooking(b.id)}

@@ -15,6 +15,8 @@ import {
   X,
   CalendarClock,
   Check,
+  MessageCircle,
+  Play,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { AssignSessionModal } from "@/components/AssignSessionModal";
@@ -73,6 +75,9 @@ export default function AttendantCounterPage() {
     Record<number, string>
   >({});
   const [confirmingBookingId, setConfirmingBookingId] = useState<number | null>(
+    null
+  );
+  const [startingBookingId, setStartingBookingId] = useState<number | null>(
     null
   );
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
@@ -178,6 +183,7 @@ export default function AttendantCounterPage() {
     es.addEventListener("rates_updated", refresh);
     es.addEventListener("alarm_acknowledged", refresh);
     es.addEventListener("booking_confirmed", refresh);
+    es.addEventListener("booking_started", refresh);
     es.addEventListener("booking_cancelled", refresh);
     es.addEventListener("booking_created", (ev) => {
       playWarningChime(isMuted);
@@ -481,13 +487,33 @@ export default function AttendantCounterPage() {
     }
   };
 
+  const buildBookingWhatsAppUrl = (b: PreBookingRecord, consoleIdOverride?: string) => {
+    const rawPhone = b.customer?.phone ?? "";
+    const digits = rawPhone.replace(/\D/g, "");
+    const phone = digits.length === 10 ? `91${digits}` : digits;
+    const cId = consoleIdOverride ?? b.consoleId;
+    const cName =
+      consoles.find((c) => c.id === cId)?.name ?? b.console?.name ?? cId;
+    const slotTime = b.preferredTime
+      ? formatShortTime(b.preferredTime)
+      : b.confirmedAt
+      ? formatShortTime(b.confirmedAt)
+      : "today";
+    const msg = `Hi ${b.customer?.name ?? "Player"}, your slot booking (${b.bookingCode}) is confirmed today at ${slotTime} with ${cId} (${cName}) for ${formatDurationLabel(b.durationMins)}. Please arrive on time at Trigon Gaming!`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  };
+
   const handleConfirmBooking = async (booking: PreBookingRecord) => {
     if (!token) return;
     const chosenConsoleId =
       bookingConsoleOverrides[booking.id] ?? booking.consoleId;
     setConfirmingBookingId(booking.id);
     try {
-      await apiRequest(
+      const res = await apiRequest<{
+        booking: PreBookingRecord;
+        whatsappUrl: string;
+        whatsappMessage: string;
+      }>(
         `/bookings/${booking.id}/confirm`,
         {
           method: "POST",
@@ -497,20 +523,52 @@ export default function AttendantCounterPage() {
       );
       showToast(
         "Booking Confirmed",
-        `Timer started on ${chosenConsoleId} for ${
-          booking.customer?.name ?? "Customer"
-        }.`,
+        `Confirmed ${booking.customer?.name ?? "Customer"} on ${chosenConsoleId}. Opening WhatsApp confirmation...`,
+        "success"
+      );
+      if (res.whatsappUrl) {
+        window.open(res.whatsappUrl, "_blank", "noopener,noreferrer");
+      }
+      await loadFloorData(token);
+    } catch (err) {
+      showToast(
+        "Cannot Confirm Booking",
+        err instanceof Error ? err.message : "Could not confirm booking",
+        "error"
+      );
+    } finally {
+      setConfirmingBookingId(null);
+    }
+  };
+
+  const handleStartConfirmedBooking = async (booking: PreBookingRecord) => {
+    if (!token) return;
+    const chosenConsoleId =
+      bookingConsoleOverrides[booking.id] ?? booking.consoleId;
+    setStartingBookingId(booking.id);
+    try {
+      await apiRequest(
+        `/bookings/${booking.id}/start`,
+        {
+          method: "POST",
+          body: JSON.stringify({ consoleId: chosenConsoleId }),
+        },
+        token
+      );
+      showToast(
+        "Timer Started",
+        `${booking.customer?.name ?? "Customer"} started on ${chosenConsoleId}.`,
         "success"
       );
       await loadFloorData(token);
     } catch (err) {
       showToast(
-        "Cannot Confirm Booking",
+        "Cannot Start Timer",
         err instanceof Error ? err.message : "Station unavailable",
         "error"
       );
     } finally {
-      setConfirmingBookingId(null);
+      setStartingBookingId(null);
     }
   };
 
@@ -914,147 +972,276 @@ export default function AttendantCounterPage() {
               </div>
             </div>
 
-            {/* Customer Pre-Bookings Queue */}
-            <div className="bg-[#111113] border border-zinc-800 rounded-md p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
-                    <CalendarClock className="w-4 h-4 text-red-500" />
-                    <span>Customer Pre-Bookings</span>
-                    <span className="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-red-400">
-                      {bookings.filter((b) => b.status === "PENDING").length}{" "}
-                      Pending
-                    </span>
-                  </h3>
-                  <p className="text-[11px] text-zinc-400 mt-0.5">
-                    Confirming a booking starts the console timer immediately from the confirm time.
-                  </p>
+            {/* Customer Pre-Bookings Queue (Step 1: Confirm + WhatsApp, Step 2: Start Timer on Arrival) */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Pending Requests */}
+              <div className="bg-[#111113] border border-zinc-800 rounded-md p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+                      <CalendarClock className="w-4 h-4 text-red-500" />
+                      <span>Pending Pre-Bookings</span>
+                      <span className="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-red-400">
+                        {bookings.filter((b) => b.status === "PENDING").length}
+                      </span>
+                    </h3>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      Step 1: Confirm slot &amp; send WhatsApp message to customer.
+                    </p>
+                  </div>
                 </div>
+
+                {bookings.filter((b) => b.status === "PENDING").length === 0 ? (
+                  <div className="py-6 text-center bg-[#09090b] border border-zinc-800/80 rounded-md text-xs text-zinc-500">
+                    No pending pre-booking requests.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {bookings
+                      .filter((b) => b.status === "PENDING")
+                      .map((b) => {
+                        const chosenId =
+                          bookingConsoleOverrides[b.id] ?? b.consoleId;
+
+                        return (
+                          <div
+                            key={b.id}
+                            className="bg-[#09090b] border border-zinc-800 rounded-md p-4 flex flex-col justify-between gap-3"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-zinc-100">
+                                    {b.customer?.name ?? "Customer"}
+                                  </span>
+                                  <span className="font-mono text-[11px] text-red-400">
+                                    {b.customer?.customerCode}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
+                                  {b.customer?.phone} &middot; {b.bookingCode}
+                                </p>
+                              </div>
+                              <span className="px-2 py-0.5 rounded bg-red-600/15 border border-red-800/60 text-red-400 font-mono text-[10px] uppercase">
+                                Pending
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 text-xs bg-[#111113] p-2.5 rounded border border-zinc-800">
+                              <div>
+                                <p className="text-[10px] uppercase text-zinc-500">
+                                  Duration / Fee
+                                </p>
+                                <p className="font-mono text-zinc-200 mt-0.5">
+                                  {formatDurationLabel(b.durationMins)} &middot; ₹
+                                  {b.estimatedPrice}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] uppercase text-zinc-500">
+                                  Assign Station
+                                </p>
+                                <select
+                                  value={chosenId}
+                                  onChange={(e) =>
+                                    setBookingConsoleOverrides((prev) => ({
+                                      ...prev,
+                                      [b.id]: e.target.value,
+                                    }))
+                                  }
+                                  className="mt-0.5 w-full bg-[#09090b] border border-zinc-700 rounded px-2 py-0.5 text-xs font-mono text-zinc-100 focus:outline-none focus:border-red-600"
+                                >
+                                  {consoles
+                                    .filter((c) => c.status !== "MAINTENANCE")
+                                    .map((c) => (
+                                      <option key={c.id} value={c.id}>
+                                        {c.id} ({c.status})
+                                      </option>
+                                    ))}
+                                </select>
+                              </div>
+                            </div>
+
+                            {(b.preferredTime || b.notes) && (
+                              <p className="text-[11px] text-zinc-400">
+                                {b.preferredTime
+                                  ? `Slot: ${formatShortTime(b.preferredTime)}`
+                                  : ""}
+                                {b.preferredTime && b.notes ? " · " : ""}
+                                {b.notes ?? ""}
+                              </p>
+                            )}
+
+                            <div className="flex items-center justify-between gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => void handleCancelBooking(b.id)}
+                                className="px-3 py-1.5 rounded bg-zinc-900 hover:border-red-700 border border-zinc-800 text-zinc-400 hover:text-red-400 text-xs font-medium transition-colors"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                disabled={confirmingBookingId === b.id}
+                                onClick={() => void handleConfirmBooking(b)}
+                                className="flex-1 py-1.5 px-3 rounded bg-red-600 hover:bg-red-700 disabled:opacity-45 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                {confirmingBookingId === b.id
+                                  ? "Confirming..."
+                                  : "Confirm & Send WhatsApp"}
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
               </div>
 
-              {bookings.filter((b) => b.status === "PENDING").length === 0 ? (
-                <div className="py-5 text-center bg-[#09090b] border border-zinc-800/80 rounded-md text-xs text-zinc-500">
-                  No pending customer pre-bookings right now.
+              {/* Confirmed Bookings — Ready to Start When Customer Appears */}
+              <div className="bg-[#111113] border border-zinc-800 rounded-md p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+                      <Check className="w-4 h-4 text-green-400" />
+                      <span>Confirmed Bookings</span>
+                      <span className="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[11px] font-mono text-green-400">
+                        {bookings.filter((b) => b.status === "CONFIRMED").length}
+                      </span>
+                    </h3>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      Step 2: Start timer when the confirmed customer arrives at the shop.
+                    </p>
+                  </div>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {bookings
-                    .filter((b) => b.status === "PENDING")
-                    .map((b) => {
-                      const availableConsoles = consoles.filter(
-                        (c) => c.status === "AVAILABLE"
-                      );
-                      const chosenId =
-                        bookingConsoleOverrides[b.id] ?? b.consoleId;
-                      const chosenConsole = consoles.find(
-                        (c) => c.id === chosenId
-                      );
-                      const canStart = chosenConsole?.status === "AVAILABLE";
 
-                      return (
-                        <div
-                          key={b.id}
-                          className="bg-[#09090b] border border-zinc-800 rounded-md p-4 flex flex-col justify-between gap-3"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-zinc-100">
-                                  {b.customer?.name ?? "Customer"}
-                                </span>
-                                <span className="font-mono text-[11px] text-red-400">
-                                  {b.customer?.customerCode}
-                                </span>
+                {bookings.filter((b) => b.status === "CONFIRMED").length === 0 ? (
+                  <div className="py-6 text-center bg-[#09090b] border border-zinc-800/80 rounded-md text-xs text-zinc-500">
+                    No confirmed bookings waiting for arrival.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {bookings
+                      .filter((b) => b.status === "CONFIRMED")
+                      .map((b) => {
+                        const availableConsoles = consoles.filter(
+                          (c) => c.status === "AVAILABLE"
+                        );
+                        const chosenId =
+                          bookingConsoleOverrides[b.id] ?? b.consoleId;
+                        const chosenConsole = consoles.find(
+                          (c) => c.id === chosenId
+                        );
+                        const canStart = chosenConsole?.status === "AVAILABLE";
+
+                        return (
+                          <div
+                            key={b.id}
+                            className="bg-[#09090b] border border-zinc-800 rounded-md p-4 flex flex-col justify-between gap-3"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-zinc-100">
+                                    {b.customer?.name ?? "Customer"}
+                                  </span>
+                                  <span className="font-mono text-[11px] text-zinc-400">
+                                    {b.customer?.customerCode}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
+                                  {b.customer?.phone} &middot; {b.bookingCode}
+                                </p>
                               </div>
-                              <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
-                                {b.customer?.phone} &middot; {b.bookingCode}
-                              </p>
+                              <span className="px-2 py-0.5 rounded bg-green-950/60 border border-green-800 text-green-400 font-mono text-[10px] uppercase">
+                                Confirmed
+                              </span>
                             </div>
-                            <span className="px-2 py-0.5 rounded bg-red-600/15 border border-red-800/60 text-red-400 font-mono text-[10px] uppercase">
-                              Pending
-                            </span>
-                          </div>
 
-                          <div className="grid grid-cols-2 gap-2 text-xs bg-[#111113] p-2.5 rounded border border-zinc-800">
-                            <div>
-                              <p className="text-[10px] uppercase text-zinc-500">
-                                Duration / Fee
-                              </p>
-                              <p className="font-mono text-zinc-200 mt-0.5">
-                                {formatDurationLabel(b.durationMins)} &middot; ₹
-                                {b.estimatedPrice}
-                              </p>
+                            <div className="grid grid-cols-2 gap-2 text-xs bg-[#111113] p-2.5 rounded border border-zinc-800">
+                              <div>
+                                <p className="text-[10px] uppercase text-zinc-500">
+                                  Slot &amp; Duration
+                                </p>
+                                <p className="font-mono text-zinc-200 mt-0.5">
+                                  {b.preferredTime
+                                    ? `${formatShortTime(b.preferredTime)} · `
+                                    : ""}
+                                  {formatDurationLabel(b.durationMins)}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] uppercase text-zinc-500">
+                                  Station
+                                </p>
+                                <select
+                                  value={chosenId}
+                                  onChange={(e) =>
+                                    setBookingConsoleOverrides((prev) => ({
+                                      ...prev,
+                                      [b.id]: e.target.value,
+                                    }))
+                                  }
+                                  className="mt-0.5 w-full bg-[#09090b] border border-zinc-700 rounded px-2 py-0.5 text-xs font-mono text-zinc-100 focus:outline-none focus:border-red-600"
+                                >
+                                  <option value={b.consoleId}>
+                                    {b.consoleId} (
+                                    {consoles.find((c) => c.id === b.consoleId)
+                                      ?.status ?? "Assigned"}
+                                    )
+                                  </option>
+                                  {availableConsoles
+                                    .filter((c) => c.id !== b.consoleId)
+                                    .map((c) => (
+                                      <option key={c.id} value={c.id}>
+                                        {c.id} (AVAILABLE)
+                                      </option>
+                                    ))}
+                                </select>
+                              </div>
                             </div>
-                            <div>
-                              <p className="text-[10px] uppercase text-zinc-500">
-                                Station
-                              </p>
-                              <select
-                                value={chosenId}
-                                onChange={(e) =>
-                                  setBookingConsoleOverrides((prev) => ({
-                                    ...prev,
-                                    [b.id]: e.target.value,
-                                  }))
-                                }
-                                className="mt-0.5 w-full bg-[#09090b] border border-zinc-700 rounded px-2 py-0.5 text-xs font-mono text-zinc-100 focus:outline-none focus:border-red-600"
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              <div className="flex items-center gap-1.5">
+                                <a
+                                  href={buildBookingWhatsAppUrl(b, chosenId)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-2.5 py-1.5 rounded bg-zinc-900 hover:border-green-700 border border-zinc-800 text-green-400 text-xs font-medium flex items-center gap-1 transition-colors"
+                                  title="Open WhatsApp message"
+                                >
+                                  <MessageCircle className="w-3.5 h-3.5" />
+                                  WhatsApp
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleCancelBooking(b.id)}
+                                  className="px-2.5 py-1.5 rounded bg-zinc-900 hover:border-red-700 border border-zinc-800 text-zinc-400 hover:text-red-400 text-xs font-medium transition-colors"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                disabled={!canStart || startingBookingId === b.id}
+                                onClick={() => void handleStartConfirmedBooking(b)}
+                                className="flex-1 py-1.5 px-3 rounded bg-red-600 hover:bg-red-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                               >
-                                <option value={b.consoleId}>
-                                  {b.consoleId} (
-                                  {consoles.find((c) => c.id === b.consoleId)
-                                    ?.status ?? "Requested"}
-                                  )
-                                </option>
-                                {availableConsoles
-                                  .filter((c) => c.id !== b.consoleId)
-                                  .map((c) => (
-                                    <option key={c.id} value={c.id}>
-                                      {c.id} (AVAILABLE)
-                                    </option>
-                                  ))}
-                              </select>
+                                <Play className="w-3.5 h-3.5" />
+                                {startingBookingId === b.id
+                                  ? "Starting..."
+                                  : canStart
+                                  ? `Start Timer (${chosenId})`
+                                  : `${chosenId} Occupied`}
+                              </button>
                             </div>
                           </div>
-
-                          {(b.preferredTime || b.notes) && (
-                            <p className="text-[11px] text-zinc-400">
-                              {b.preferredTime
-                                ? `Preferred: ${formatShortTime(
-                                    b.preferredTime
-                                  )}`
-                                : ""}
-                              {b.preferredTime && b.notes ? " · " : ""}
-                              {b.notes ?? ""}
-                            </p>
-                          )}
-
-                          <div className="flex items-center justify-between gap-2 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => void handleCancelBooking(b.id)}
-                              className="px-3 py-1.5 rounded bg-zinc-900 hover:border-red-700 border border-zinc-800 text-zinc-400 hover:text-red-400 text-xs font-medium transition-colors"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              type="button"
-                              disabled={!canStart || confirmingBookingId === b.id}
-                              onClick={() => void handleConfirmBooking(b)}
-                              className="flex-1 py-1.5 px-3 rounded bg-red-600 hover:bg-red-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                              {confirmingBookingId === b.id
-                                ? "Starting..."
-                                : canStart
-                                ? `Confirm & Start ${chosenId}`
-                                : `${chosenId} Occupied`}
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              )}
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* 6-Station Floor Grid */}

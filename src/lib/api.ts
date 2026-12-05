@@ -138,7 +138,7 @@ export interface PreBookingRecord {
   estimatedPrice: number;
   preferredTime?: string | null;
   notes?: string | null;
-  status: "PENDING" | "CONFIRMED" | "CANCELLED";
+  status: "PENDING" | "CONFIRMED" | "STARTED" | "CANCELLED";
   confirmedAt?: string | null;
   sessionId?: number | null;
   createdAt: string;
