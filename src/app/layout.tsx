@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NexusPlay | Gaming Lounge Operations",
+  title: "Trigon | Gaming Lounge Operations",
   description:
-    "Gaming center management for 2x PS5 and 4x PS4 with customer QR check-in, live timers, 5-minute dual alerts, and admin control.",
+    "Gaming center management for PS5 and PS4 with customer QR check-in, live timers, 5-minute dual alerts, and admin control.",
 };
 
 export default function RootLayout({

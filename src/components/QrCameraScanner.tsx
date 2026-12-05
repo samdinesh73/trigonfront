@@ -39,7 +39,7 @@ export function QrCameraScanner({
   const onScanRef = useRef(onScanSuccess);
   const hasScannedRef = useRef(false);
   const rawId = useId();
-  const readerId = `nexus-qr-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const readerId = `trigon-qr-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   useEffect(() => {
     onScanRef.current = onScanSuccess;
@@ -83,7 +83,7 @@ export function QrCameraScanner({
             onScanRef.current(decodedText);
           }
         };
-        const onFailure = () => {};
+        const onFailure = () => { };
 
         try {
           await scanner.start(

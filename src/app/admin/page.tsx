@@ -228,7 +228,7 @@ export default function AdminPanelPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `nexusplay_sessions_${new Date()
+      a.download = `trigon_sessions_${new Date()
         .toISOString()
         .slice(0, 10)}.csv`;
       a.click();
@@ -816,7 +816,7 @@ export default function AdminPanelPage() {
             <div className="bg-white p-3 rounded-md inline-block border border-zinc-700">
               <QRCodeSVG
                 value={JSON.stringify({
-                  app: "NexusPlay",
+                  app: "Trigon",
                   customerCode: qrPreviewCustomer.customerCode,
                   qrToken: qrPreviewCustomer.qrToken,
                 })}

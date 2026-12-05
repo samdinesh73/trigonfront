@@ -118,3 +118,48 @@ export interface NotificationRecord {
   isReadCustomer: boolean;
   createdAt: string;
 }
+
+export interface PublicConsoleRecord {
+  id: string;
+  name: string;
+  type: "PS5" | "PS4";
+  status: "AVAILABLE" | "OCCUPIED" | "MAINTENANCE";
+  hourlyRate: number;
+  pendingBookingsCount: number;
+  activeUntil: string | null;
+}
+
+export interface PreBookingRecord {
+  id: number;
+  bookingCode: string;
+  customerId: number;
+  consoleId: string;
+  durationMins: number;
+  estimatedPrice: number;
+  preferredTime?: string | null;
+  notes?: string | null;
+  status: "PENDING" | "CONFIRMED" | "CANCELLED";
+  confirmedAt?: string | null;
+  sessionId?: number | null;
+  createdAt: string;
+  customer?: {
+    id: number;
+    customerCode: string;
+    name: string;
+    phone: string;
+  };
+  console?: {
+    id: string;
+    name: string;
+    type: "PS5" | "PS4";
+    status?: "AVAILABLE" | "OCCUPIED" | "MAINTENANCE";
+    hourlyRate?: number;
+  };
+  session?: {
+    id: number;
+    sessionCode: string;
+    checkInTime: string;
+    endTime: string;
+    status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+  } | null;
+}

@@ -28,24 +28,40 @@ export function Navbar({
 }: NavbarProps) {
   const pathname = usePathname();
 
-  const navItems = [
-    {
-      href: "/attendant",
-      label: "Counter",
-      icon: QrCode,
-      badge: activeCount,
-    },
-    {
-      href: "/customer",
-      label: "Player Pass",
-      icon: UserRound,
-    },
-    {
-      href: "/admin",
-      label: "Admin",
-      icon: ShieldCheck,
-    },
-  ];
+  const isStaffView =
+    pathname?.startsWith("/attendant") || pathname?.startsWith("/admin");
+
+  const navItems = isStaffView
+    ? [
+        {
+          href: "/attendant",
+          label: "Counter",
+          icon: QrCode,
+          badge: activeCount,
+        },
+        {
+          href: "/admin",
+          label: "Admin",
+          icon: ShieldCheck,
+        },
+        {
+          href: "/",
+          label: "Public Home",
+          icon: Gamepad2,
+        },
+      ]
+    : [
+        {
+          href: "/",
+          label: "Stations & Book",
+          icon: Gamepad2,
+        },
+        {
+          href: "/customer",
+          label: "Player Pass",
+          icon: UserRound,
+        },
+      ];
 
   return (
     <header className="sticky top-0 z-40 bg-[#0b0b0d]/95 backdrop-blur-sm border-b border-zinc-800/90">
