@@ -187,6 +187,8 @@ export default function CustomerLandingPage() {
     ? Math.round((durationMins / 60) * selectedConsole.hourlyRate)
     : 0;
 
+  const ps5Total = consoles.filter((c) => c.type === "PS5").length;
+  const ps4Total = consoles.filter((c) => c.type === "PS4").length;
   const ps5Free = consoles.filter(
     (c) => c.type === "PS5" && c.status === "AVAILABLE"
   ).length;
@@ -307,7 +309,7 @@ export default function CustomerLandingPage() {
                 PS5 Free Now
               </p>
               <p className="text-xl font-bold font-mono text-zinc-100 tabular-nums mt-1">
-                {ps5Free} / 2
+                {ps5Free} / {ps5Total}
               </p>
               <p className="text-[11px] font-mono text-red-400 mt-0.5">
                 ₹{rates.PS5}/hr
@@ -318,7 +320,7 @@ export default function CustomerLandingPage() {
                 PS4 Free Now
               </p>
               <p className="text-xl font-bold font-mono text-zinc-100 tabular-nums mt-1">
-                {ps4Free} / 4
+                {ps4Free} / {ps4Total}
               </p>
               <p className="text-[11px] font-mono text-zinc-400 mt-0.5">
                 ₹{rates.PS4}/hr
@@ -346,7 +348,7 @@ export default function CustomerLandingPage() {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-red-500" />
-                <span>Live Console Floor (6 Stations)</span>
+                <span>Live Console Floor ({consoles.length} Stations)</span>
               </h3>
               <span className="text-[11px] font-mono text-zinc-500">
                 Auto-updating

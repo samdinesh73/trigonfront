@@ -9,6 +9,8 @@ import {
   LogOut,
   X,
   Bell,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import {
@@ -65,6 +67,12 @@ export default function AdminPanelPage() {
   const [newCustName, setNewCustName] = useState("");
   const [newCustPhone, setNewCustPhone] = useState("");
   const [newCustPass, setNewCustPass] = useState("player123");
+  const [showAddConsoleModal, setShowAddConsoleModal] = useState(false);
+  const [newConsoleType, setNewConsoleType] = useState<"PS5" | "PS4">("PS5");
+  const [newConsoleId, setNewConsoleId] = useState("");
+  const [newConsoleName, setNewConsoleName] = useState("");
+  const [newConsoleRate, setNewConsoleRate] = useState<number>(150);
+  const [addingConsole, setAddingConsole] = useState(false);
   const [qrPreviewCustomer, setQrPreviewCustomer] =
     useState<CustomerProfile | null>(null);
   const [toast, setToast] = useState<{ title: string; body: string } | null>(
@@ -212,6 +220,81 @@ export default function AdminPanelPage() {
     } catch (err) {
       showToast(
         "Cannot Toggle",
+        err instanceof Error ? err.message : "Error"
+      );
+    }
+  };
+
+  const openAddConsoleModal = (defaultType: "PS5" | "PS4" = "PS5") => {
+    const existing = overview?.consoles ?? [];
+    const existingIds = new Set(existing.map((c) => c.id));
+    let n = existing.filter((c) => c.type === defaultType).length + 1;
+    while (existingIds.has(`${defaultType}-${String(n).padStart(2, "0")}`)) {
+      n += 1;
+    }
+    const suggestedId = `${defaultType}-${String(n).padStart(2, "0")}`;
+    setNewConsoleType(defaultType);
+    setNewConsoleId(suggestedId);
+    setNewConsoleName(`${defaultType} Station ${String(n).padStart(2, "0")}`);
+    setNewConsoleRate(
+      defaultType === "PS5" ? ps5RateInput : ps4RateInput
+    );
+    setShowAddConsoleModal(true);
+  };
+
+  const handleAddConsole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setAddingConsole(true);
+    try {
+      const res = await apiRequest<{ console: ConsoleRecord }>(
+        "/consoles",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            id: newConsoleId.trim(),
+            name: newConsoleName.trim(),
+            type: newConsoleType,
+            hourlyRate: newConsoleRate,
+          }),
+        },
+        token
+      );
+      setShowAddConsoleModal(false);
+      showToast(
+        "Station Added",
+        `${res.console.id} (${res.console.name}) added to floor.`
+      );
+      await loadAdminData(token);
+    } catch (err) {
+      showToast(
+        "Could Not Add Station",
+        err instanceof Error ? err.message : "Error"
+      );
+    } finally {
+      setAddingConsole(false);
+    }
+  };
+
+  const handleRemoveConsole = async (consoleId: string) => {
+    if (!token) return;
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`Remove station ${consoleId} from active floor?`)
+    ) {
+      return;
+    }
+    try {
+      await apiRequest(
+        `/consoles/${encodeURIComponent(consoleId)}`,
+        { method: "DELETE" },
+        token
+      );
+      showToast("Station Removed", `${consoleId} removed from active fleet.`);
+      await loadAdminData(token);
+    } catch (err) {
+      showToast(
+        "Cannot Remove Station",
         err instanceof Error ? err.message : "Error"
       );
     }
@@ -449,7 +532,10 @@ export default function AdminPanelPage() {
                     {overview.kpis.totalConsoles} Units
                   </p>
                   <p className="text-[11px] text-zinc-500 font-mono mt-1">
-                    2 PS5 &middot; 4 PS4
+                    {overview.consoles.filter((c) => c.type === "PS5").length}{" "}
+                    PS5 &middot;{" "}
+                    {overview.consoles.filter((c) => c.type === "PS4").length}{" "}
+                    PS4
                   </p>
                 </div>
               </div>
@@ -457,13 +543,22 @@ export default function AdminPanelPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-6 bg-[#111113] border border-zinc-800 rounded-md p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-sm text-zinc-100">
-                    Stations, Hourly Rates &amp; Alert
-                  </h3>
-                  <span className="text-[11px] font-mono text-zinc-500">
-                    MySQL Persisted
-                  </span>
+                <div className="flex items-center justify-between mb-4 gap-2">
+                  <div>
+                    <h3 className="font-semibold text-sm text-zinc-100">
+                      Stations, Hourly Rates &amp; Alert
+                    </h3>
+                    <span className="text-[11px] font-mono text-zinc-500">
+                      MySQL Persisted
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openAddConsoleModal("PS5")}
+                    className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-colors flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Console
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 p-3.5 bg-[#09090b] rounded-md border border-zinc-800">
@@ -554,16 +649,26 @@ export default function AdminPanelPage() {
                             IN SESSION
                           </span>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => void handleToggleMaintenance(c.id)}
-                            className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors ${isMaint
-                              ? "bg-red-600/15 border-red-800 text-red-300 hover:bg-red-600/25"
-                              : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-red-800 hover:text-red-400"
-                              }`}
-                          >
-                            {isMaint ? "Set Available" : "Set Maintenance"}
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleMaintenance(c.id)}
+                              className={`px-3 py-1.5 rounded text-xs font-medium border transition-colors ${isMaint
+                                ? "bg-red-600/15 border-red-800 text-red-300 hover:bg-red-600/25"
+                                : "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-red-800 hover:text-red-400"
+                                }`}
+                            >
+                              {isMaint ? "Set Available" : "Set Maintenance"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveConsole(c.id)}
+                              className="p-1.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-red-700 hover:text-red-400 transition-colors"
+                              title={`Remove ${c.id}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         )}
                       </div>
                     );
@@ -721,6 +826,114 @@ export default function AdminPanelPage() {
           </div>
         )}
       </main>
+
+      {showAddConsoleModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-[#111113] border border-zinc-800 rounded-md max-w-sm w-full p-6 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+              <h3 className="font-semibold text-sm text-zinc-100">
+                Add Console Station
+              </h3>
+              <button
+                onClick={() => setShowAddConsoleModal(false)}
+                className="text-zinc-500 hover:text-zinc-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleAddConsole} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Console Type
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["PS5", "PS4"] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => {
+                        const existing = overview?.consoles ?? [];
+                        const existingIds = new Set(existing.map((c) => c.id));
+                        let n = existing.filter((c) => c.type === t).length + 1;
+                        while (existingIds.has(`${t}-${String(n).padStart(2, "0")}`)) {
+                          n += 1;
+                        }
+                        setNewConsoleType(t);
+                        setNewConsoleId(`${t}-${String(n).padStart(2, "0")}`);
+                        setNewConsoleName(`${t} Station ${String(n).padStart(2, "0")}`);
+                        setNewConsoleRate(t === "PS5" ? ps5RateInput : ps4RateInput);
+                      }}
+                      className={`py-2 rounded-md border text-xs font-semibold transition-colors ${
+                        newConsoleType === t
+                          ? "border-red-600 bg-red-600/15 text-red-300"
+                          : "border-zinc-800 bg-[#09090b] text-zinc-400 hover:border-zinc-700"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  Station ID
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newConsoleId}
+                  onChange={(e) => setNewConsoleId(e.target.value.toUpperCase())}
+                  placeholder="PS5-03"
+                  className="w-full bg-[#09090b] border border-zinc-800 rounded-md px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-red-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  Display Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newConsoleName}
+                  onChange={(e) => setNewConsoleName(e.target.value)}
+                  placeholder="PS5 Station 03"
+                  className="w-full bg-[#09090b] border border-zinc-800 rounded-md px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-red-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1">
+                  Hourly Rate (₹)
+                </label>
+                <input
+                  type="number"
+                  required
+                  min={10}
+                  step={10}
+                  value={newConsoleRate}
+                  onChange={(e) => setNewConsoleRate(Number(e.target.value) || 0)}
+                  className="w-full bg-[#09090b] border border-zinc-800 rounded-md px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-red-600"
+                />
+              </div>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowAddConsoleModal(false)}
+                  className="flex-1 py-2 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={addingConsole}
+                  className="flex-1 py-2 rounded-md bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-semibold"
+                >
+                  {addingConsole ? "Adding..." : "Add Station"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {showNewCustModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">

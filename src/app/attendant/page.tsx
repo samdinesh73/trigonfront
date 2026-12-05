@@ -591,6 +591,8 @@ export default function AttendantCounterPage() {
     }
   };
 
+  const ps5Total = consoles.filter((c) => c.type === "PS5").length;
+  const ps4Total = consoles.filter((c) => c.type === "PS4").length;
   const ps5Free = consoles.filter(
     (c) => c.type === "PS5" && c.status === "AVAILABLE"
   ).length;
@@ -889,7 +891,7 @@ export default function AttendantCounterPage() {
                           PS5 Free
                         </p>
                         <p className="text-xl font-bold text-zinc-100 mt-1 font-mono tabular-nums">
-                          {ps5Free} / 2
+                          {ps5Free} / {ps5Total}
                         </p>
                         <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
                           ₹{rates.PS5}/hr
@@ -907,7 +909,7 @@ export default function AttendantCounterPage() {
                           PS4 Free
                         </p>
                         <p className="text-xl font-bold text-zinc-100 mt-1 font-mono tabular-nums">
-                          {ps4Free} / 4
+                          {ps4Free} / {ps4Total}
                         </p>
                         <p className="text-[11px] text-zinc-500 font-mono mt-0.5">
                           ₹{rates.PS4}/hr
@@ -1249,7 +1251,7 @@ export default function AttendantCounterPage() {
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
                   <Tv className="w-4 h-4 text-red-500" />
-                  <span>Gaming Stations (6 Units)</span>
+                  <span>Gaming Stations ({consoles.length} Units)</span>
                 </h3>
                 <span className="text-xs text-zinc-500">
                   Real-time server countdown
