@@ -624,14 +624,25 @@ export default function AdminPanelPage() {
                         className="flex items-center justify-between p-3 rounded-md bg-[#09090b] border border-zinc-800"
                       >
                         <div className="flex items-center gap-3">
-                          <span
+                          <div className="w-10 h-10 p-1 rounded bg-[#111113] border border-zinc-800 flex items-center justify-center shrink-0">
+                            <img
+                              src={
+                                c.type === "PS5"
+                                  ? "/assets/ps5.png"
+                                  : "/assets/ps4.png"
+                              }
+                              alt={c.name}
+                              className="h-8 w-auto object-contain"
+                            />
+                          </div>
+                          {/* <span
                             className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${c.type === "PS5"
                               ? "bg-red-600/15 text-red-400 border border-red-900/60"
                               : "bg-zinc-900 text-zinc-300 border border-zinc-800"
                               }`}
                           >
                             {c.id}
-                          </span>
+                          </span> */}
                           <div>
                             <p className="text-xs font-semibold text-zinc-200">
                               {c.name}{" "}
@@ -693,29 +704,29 @@ export default function AdminPanelPage() {
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-zinc-800 text-[11px] uppercase text-zinc-500">
-                        <th className="pb-2 font-medium">Player ID</th>
-                        <th className="pb-2 font-medium">Name</th>
-                        <th className="pb-2 font-medium">Phone</th>
-                        <th className="pb-2 font-medium">Sessions</th>
-                        <th className="pb-2 font-medium text-right">QR Pass</th>
+                        <th className="pb-2  font-medium">Player ID</th>
+                        <th className="pb-2  font-medium">Name</th>
+                        <th className="pb-2  font-medium">Phone</th>
+                        <th className="pb-2  font-medium">Sessions</th>
+                        <th className="pb-2  font-medium text-right">QR Pass</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-800/70 text-xs">
                       {filteredCustomers.map((c) => (
                         <tr key={c.id}>
-                          <td className="py-2.5 font-mono text-red-400 font-semibold">
+                          <td className="py-2.5 pr-2 font-mono text-red-400 font-semibold">
                             {c.customerCode}
                           </td>
-                          <td className="py-2.5 font-medium text-zinc-200">
+                          <td className="py-2.5 pr-2 font-medium text-zinc-200">
                             {c.name}
                           </td>
-                          <td className="py-2.5 text-zinc-400 font-mono">
+                          <td className="py-2.5 pr-2 text-zinc-400 font-mono">
                             {c.phone}
                           </td>
-                          <td className="py-2.5 text-zinc-400 font-mono">
+                          <td className="py-2.5 pr-2 text-zinc-400 font-mono">
                             {c._count?.sessions ?? 0}
                           </td>
-                          <td className="py-2.5 text-right">
+                          <td className="py-2.5 pr-2 text-right">
                             <button
                               type="button"
                               onClick={() => setQrPreviewCustomer(c)}
@@ -757,13 +768,13 @@ export default function AdminPanelPage() {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-zinc-800 text-[11px] uppercase text-zinc-500">
-                      <th className="pb-2.5 font-medium">Session</th>
-                      <th className="pb-2.5 font-medium">Player</th>
-                      <th className="pb-2.5 font-medium">Console</th>
-                      <th className="pb-2.5 font-medium">Check-In</th>
-                      <th className="pb-2.5 font-medium">Duration</th>
-                      <th className="pb-2.5 font-medium">Status</th>
-                      <th className="pb-2.5 font-medium text-right">Revenue</th>
+                      <th className="pb-2.5 pr-2.5 font-medium">Session</th>
+                      <th className="pb-2.5 pr-13 font-medium">Player</th>
+                      <th className="pb-2.5 pr-2.5 font-medium">Console</th>
+                      <th className="pb-2.5 pr-2.5 font-medium">Check-In</th>
+                      <th className="pb-2.5 pr-2.5 font-medium">Duration</th>
+                      <th className="pb-2.5 pr-2.5 font-medium">Status</th>
+                      <th className="pb-2.5 pr-2.5 font-medium text-right">Revenue</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-800/70 text-xs">
@@ -779,31 +790,31 @@ export default function AdminPanelPage() {
                     ) : (
                       overview.sessions.map((s) => (
                         <tr key={s.id}>
-                          <td className="py-2.5 font-mono text-zinc-500">
+                          <td className="py-2.5 pr-2 font-mono text-zinc-500">
                             {s.sessionCode}
                           </td>
-                          <td className="py-2.5 font-medium text-zinc-200">
-                            {s.customer?.name}{" "}
+                          <td className="py-2.5 pr-2 font-medium text-zinc-200">
+                            <p className="pb-1">{s.customer?.name}{" "}</p>
                             <span className="text-[11px] text-zinc-500 font-mono">
                               ({s.customer?.customerCode})
                             </span>
                           </td>
                           <td
-                            className={`py-2.5 font-mono font-semibold ${s.console?.type === "PS5"
+                            className={`py-2.5 pr-2 font-mono font-semibold ${s.console?.type === "PS5"
                               ? "text-red-400"
                               : "text-zinc-300"
                               }`}
                           >
                             {s.consoleId}
                           </td>
-                          <td className="py-2.5 text-zinc-400 font-mono">
+                          <td className="py-2.5 pr-2 text-zinc-400 font-mono">
                             {new Date(s.checkInTime).toLocaleDateString()}{" "}
                             {formatShortTime(s.checkInTime)}
                           </td>
-                          <td className="py-2.5 text-zinc-300">
+                          <td className="py-2.5 pr-2 text-zinc-300">
                             {formatDurationLabel(s.durationMins)}
                           </td>
-                          <td className="py-2.5">
+                          <td className="py-2.5 pr-2 ">
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${s.status === "ACTIVE"
                                 ? "bg-red-600/15 text-red-400 border border-red-800/60"
@@ -813,7 +824,7 @@ export default function AdminPanelPage() {
                               {s.status}
                             </span>
                           </td>
-                          <td className="py-2.5 text-right font-mono font-semibold text-zinc-100">
+                          <td className="py-2.5 pr-2 text-right font-mono font-semibold text-zinc-100">
                             ₹{s.totalPrice}
                           </td>
                         </tr>
@@ -863,11 +874,10 @@ export default function AdminPanelPage() {
                         setNewConsoleName(`${t} Station ${String(n).padStart(2, "0")}`);
                         setNewConsoleRate(t === "PS5" ? ps5RateInput : ps4RateInput);
                       }}
-                      className={`py-2 rounded-md border text-xs font-semibold transition-colors ${
-                        newConsoleType === t
-                          ? "border-red-600 bg-red-600/15 text-red-300"
-                          : "border-zinc-800 bg-[#09090b] text-zinc-400 hover:border-zinc-700"
-                      }`}
+                      className={`py-2 rounded-md border text-xs font-semibold transition-colors ${newConsoleType === t
+                        ? "border-red-600 bg-red-600/15 text-red-300"
+                        : "border-zinc-800 bg-[#09090b] text-zinc-400 hover:border-zinc-700"
+                        }`}
                     >
                       {t}
                     </button>

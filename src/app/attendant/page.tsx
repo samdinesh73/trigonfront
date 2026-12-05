@@ -1281,11 +1281,20 @@ export default function AttendantCounterPage() {
                             Maintenance
                           </span>
                         </div>
-                        <div className="my-6 text-center">
-                          <Wrench className="w-6 h-6 text-zinc-600 mx-auto mb-2" />
-                          <p className="text-xs text-zinc-500">
-                            Offline (Managed in Admin)
-                          </p>
+                        <div className="my-5 grid grid-cols-2 gap-3 items-stretch">
+                          <div className="py-4 px-3 bg-[#09090b] rounded border border-zinc-800/80 flex flex-col items-center justify-center text-center">
+                            <Wrench className="w-5 h-5 text-zinc-600 mb-1.5" />
+                            <p className="text-xs text-zinc-500">
+                              Offline (Managed in Admin)
+                            </p>
+                          </div>
+                          <div className="p-3 bg-[#09090b] rounded border border-zinc-800 flex items-center justify-center">
+                            <img
+                              src={isPs5 ? "/assets/ps5.png" : "/assets/ps4.png"}
+                              alt={c.name}
+                              className="h-20 w-auto object-contain"
+                            />
+                          </div>
                         </div>
                         <div className="text-xs text-zinc-600 font-mono text-right">
                           ₹{c.hourlyRate}/hr
@@ -1397,22 +1406,31 @@ export default function AttendantCounterPage() {
                           </span>
                         </div>
 
-                        <div className="bg-[#09090b] rounded p-3.5 border border-zinc-800 text-center my-2">
-                          <div
-                            className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums ${isWarning ? "text-red-500" : "text-zinc-100"
-                              }`}
-                          >
-                            {formatCountdown(remainingMs)}
-                          </div>
-                          <div className="w-full h-1 bg-zinc-800 rounded-sm overflow-hidden mt-2.5">
+                        <div className="my-2 grid grid-cols-2 gap-3 items-stretch">
+                          <div className="bg-[#09090b] rounded p-3 border border-zinc-800 text-center flex flex-col justify-center">
                             <div
-                              className="h-full bg-red-600 transition-all duration-500"
-                              style={{ width: `${pct}%` }}
-                            />
+                              className={`text-xl sm:text-2xl font-bold font-mono tabular-nums ${isWarning ? "text-red-500" : "text-zinc-100"
+                                }`}
+                            >
+                              {formatCountdown(remainingMs)}
+                            </div>
+                            <div className="w-full h-1 bg-zinc-800 rounded-sm overflow-hidden mt-2">
+                              <div
+                                className="h-full bg-red-600 transition-all duration-500"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] text-zinc-500 mt-2 font-mono">
+                              <span>{formatShortTime(s.checkInTime)}</span>
+                              <span>{formatShortTime(s.endTime)}</span>
+                            </div>
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-zinc-500 mt-2 font-mono">
-                            <span>In: {formatShortTime(s.checkInTime)}</span>
-                            <span>End: {formatShortTime(s.endTime)}</span>
+                          <div className="p-3 bg-[#09090b] rounded border border-zinc-800 flex items-center justify-center">
+                            <img
+                              src={isPs5 ? "/assets/ps5.png" : "/assets/ps4.png"}
+                              alt={c.name}
+                              className="h-20 w-auto object-contain"
+                            />
                           </div>
                         </div>
                       </div>

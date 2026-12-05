@@ -659,11 +659,11 @@ export default function CustomerPortalPage() {
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-zinc-800 text-[11px] uppercase text-zinc-500">
-                          <th className="pb-2.5 font-medium">Console</th>
-                          <th className="pb-2.5 font-medium">Date &amp; Time</th>
-                          <th className="pb-2.5 font-medium">Duration</th>
-                          <th className="pb-2.5 font-medium">Status</th>
-                          <th className="pb-2.5 font-medium text-right">
+                          <th className="pb-2.5 pr-2.5 font-medium">Console</th>
+                          <th className="pb-2.5 pr-2.5 font-medium">Date &amp; Time</th>
+                          <th className="pb-2.5 pr-2.5 font-medium">Duration</th>
+                          <th className="pb-2.5 pr-2.5 font-medium">Status</th>
+                          <th className="pb-2.5 pr-2.5 font-medium text-right">
                             Amount
                           </th>
                         </tr>
