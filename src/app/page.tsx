@@ -293,10 +293,11 @@ export default function CustomerLandingPage() {
         <section className="bg-[#111113] border border-zinc-800 rounded-md p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-xl">
             <p className="text-[11px] font-mono uppercase tracking-widest text-red-500 mb-2">
-              Live Station Availability &amp; Pre-Booking
+              Pre-Booking
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
-              Check Free Consoles &amp; Reserve Your Slot
+              {/* Check Free Consoles &amp; */}
+              Reserve Your Slot
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed">
               See which PlayStation 5 and PlayStation 4 stations are free right now or when active sessions finish. Pre-book your slot and your timer begins once the attendant confirms at the counter.
@@ -389,18 +390,18 @@ export default function CustomerLandingPage() {
                     <div
                       key={c.id}
                       className={`bg-[#111113] border rounded-md p-4 flex flex-col justify-between transition-colors ${isSelected
-                          ? "border-red-600"
-                          : isMaint
-                            ? "border-zinc-900 opacity-60"
-                            : "border-zinc-800"
+                        ? "border-red-600"
+                        : isMaint
+                          ? "border-zinc-900 opacity-60"
+                          : "border-zinc-800"
                         }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2">
                           <span
                             className={`px-2 py-0.5 rounded border font-mono font-bold text-xs ${isPs5
-                                ? "border-red-900/70 bg-red-600/10 text-red-400"
-                                : "border-zinc-700 bg-zinc-900 text-zinc-300"
+                              ? "border-red-900/70 bg-red-600/10 text-red-400"
+                              : "border-zinc-700 bg-zinc-900 text-zinc-300"
                               }`}
                           >
                             {c.id}
@@ -411,10 +412,10 @@ export default function CustomerLandingPage() {
                         </div>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase ${isMaint
-                              ? "bg-zinc-900 text-zinc-500 border border-zinc-800"
-                              : isOccupied
-                                ? "bg-red-600/15 text-red-400 border border-red-800/60"
-                                : "bg-[#09090b] text-zinc-200 border border-zinc-700"
+                            ? "bg-zinc-900 text-zinc-500 border border-zinc-800"
+                            : isOccupied
+                              ? "bg-red-600/15 text-red-400 border border-red-800/60"
+                              : "bg-[#09090b] text-zinc-200 border border-zinc-700"
                             }`}
                         >
                           {isMaint
@@ -484,8 +485,8 @@ export default function CustomerLandingPage() {
                           disabled={isMaint}
                           onClick={() => handleSelectForBooking(c.id)}
                           className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${isSelected
-                              ? "bg-red-600 text-white"
-                              : "bg-zinc-900 hover:border-red-700 border border-zinc-700 text-zinc-200"
+                            ? "bg-red-600 text-white"
+                            : "bg-zinc-900 hover:border-red-700 border border-zinc-700 text-zinc-200"
                             }`}
                         >
                           {isOccupied ? "Pre-Book Next" : "Book Station"}
@@ -586,8 +587,8 @@ export default function CustomerLandingPage() {
                         type="button"
                         onClick={() => setDurationMins(p.mins)}
                         className={`py-2 rounded-md border text-xs font-medium transition-colors ${durationMins === p.mins
-                            ? "border-red-600 bg-red-600/15 text-red-300 font-semibold"
-                            : "border-zinc-800 bg-[#09090b] text-zinc-300 hover:border-zinc-700"
+                          ? "border-red-600 bg-red-600/15 text-red-300 font-semibold"
+                          : "border-zinc-800 bg-[#09090b] text-zinc-300 hover:border-zinc-700"
                           }`}
                       >
                         {p.label}
@@ -670,8 +671,8 @@ export default function CustomerLandingPage() {
                         type="button"
                         onClick={() => setAccountMode("new")}
                         className={`py-1 rounded text-[11px] font-semibold transition-colors ${accountMode === "new"
-                            ? "bg-red-600 text-white"
-                            : "text-zinc-400"
+                          ? "bg-red-600 text-white"
+                          : "text-zinc-400"
                           }`}
                       >
                         New Player
@@ -680,8 +681,8 @@ export default function CustomerLandingPage() {
                         type="button"
                         onClick={() => setAccountMode("existing")}
                         className={`py-1 rounded text-[11px] font-semibold transition-colors ${accountMode === "existing"
-                            ? "bg-red-600 text-white"
-                            : "text-zinc-400"
+                          ? "bg-red-600 text-white"
+                          : "text-zinc-400"
                           }`}
                       >
                         Existing Player
@@ -777,12 +778,12 @@ export default function CustomerLandingPage() {
                           </span>
                           <span
                             className={`px-1.5 py-0.5 rounded text-[10px] font-mono uppercase ${b.status === "PENDING"
-                                ? "bg-red-600/15 text-red-400 border border-red-800/60"
-                                : b.status === "CONFIRMED"
-                                  ? "bg-green-950/60 text-green-400 border border-green-800"
-                                  : b.status === "STARTED"
-                                    ? "bg-zinc-900 text-zinc-200 border border-zinc-700"
-                                    : "bg-zinc-950 text-zinc-500 border border-zinc-900"
+                              ? "bg-red-600/15 text-red-400 border border-red-800/60"
+                              : b.status === "CONFIRMED"
+                                ? "bg-green-950/60 text-green-400 border border-green-800"
+                                : b.status === "STARTED"
+                                  ? "bg-zinc-900 text-zinc-200 border border-zinc-700"
+                                  : "bg-zinc-950 text-zinc-500 border border-zinc-900"
                               }`}
                           >
                             {b.status}
