@@ -684,7 +684,7 @@ export default function CustomerPortalPage() {
                               <td className="py-2.5 font-semibold font-mono text-zinc-200">
                                 {s.consoleId}
                               </td>
-                              <td className="py-2.5 text-zinc-400 font-mono">
+                              <td className="py-2.5 pr-2.5 text-zinc-400 font-mono">
                                 {new Date(s.checkInTime).toLocaleDateString()}{" "}
                                 {formatShortTime(s.checkInTime)}
                               </td>
