@@ -299,9 +299,9 @@ export default function CustomerLandingPage() {
               {/* Check Free Consoles &amp; */}
               Reserve Your Slot
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed">
+            {/* <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed">
               See which PlayStation 5 and PlayStation 4 stations are free right now or when active sessions finish. Pre-book your slot and your timer begins once the attendant confirms at the counter.
-            </p>
+            </p> */}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 shrink-0">
